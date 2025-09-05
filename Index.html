@@ -1,0 +1,2172 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>معبد الأساطير - موسوعة الأساطير العالمية الشاملة</title>
+  <meta name="description" content="متحف افتراضي فاخر للأساطير العالمية من مختلف الثقافات والحضارات. اكتشف عجائب الأساطير اليونانية، الفرعونية، النوردية، والصينية وغيرها.">
+  <meta name="keywords" content="أساطير, ميثولوجيا, أساطير يونانية, أساطير مصرية, أساطير نوردية, أساطير صينية, أساطير يابانية, أساطير هندوسية, أساطير عالمية">
+  <meta name="theme-color" content="#0a052e">
+  
+  <!-- الخطوط العربية -->
+  <link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@400;500;600;700&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet">
+  
+  <!-- أيقونات -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- مكتبة GSAP للانيميشن -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.4/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.4/ScrollTrigger.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.4/TextPlugin.min.js"></script>
+  
+  <!-- مكتبة Leaflet للخريطة التفاعلية -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  
+  <style>
+    :root {
+      --deep-purple: #0a052e;
+      --dark-purple: #1a0d4d;
+      --medium-purple: #2d1974;
+      --accent-gold: #d4af37;
+      --light-gold: #f1e5ac;
+      --accent-teal: #2cccd3;
+      --text-white: #ffffff;
+      --text-light: #e5d9f2;
+      --card-bg: rgba(245, 237, 240, 0.95);
+      --card-dark: rgba(15, 8, 40, 0.9);
+      --overlay: rgba(10, 5, 46, 0.85);
+      --title-font: 'El Messiri', serif;
+      --body-font: 'Scheherazade New', serif;
+      --crystal-gradient: linear-gradient(135deg, rgba(212, 175, 55, 0.1), rgba(44, 204, 211, 0.1));
+    }
+    
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    html, body {
+      font-family: var(--body-font);
+      background: var(--deep-purple);
+      color: var(--text-white);
+      direction: rtl;
+      font-size: 1.1rem;
+      min-height: 100vh;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+    }
+    
+    body {
+      background: linear-gradient(135deg, var(--deep-purple) 0%, var(--dark-purple) 40%, var(--medium-purple) 100%);
+      background-attachment: fixed;
+      position: relative;
+    }
+    
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: 
+        radial-gradient(circle at 20% 30%, rgba(212, 175, 55, 0.15) 0%, transparent 40%),
+        radial-gradient(circle at 80% 70%, rgba(44, 204, 211, 0.1) 0%, transparent 40%);
+      pointer-events: none;
+      z-index: -1;
+    }
+    
+    /* تأثير البلورات السحرية */
+    .crystal {
+      position: fixed;
+      width: 150px;
+      height: 150px;
+      background: var(--crystal-gradient);
+      border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
+      opacity: 0.1;
+      filter: blur(15px);
+      animation: float 15s infinite ease-in-out;
+      z-index: -1;
+    }
+    
+    .crystal:nth-child(1) {
+      top: 20%;
+      left: 10%;
+      width: 200px;
+      height: 200px;
+      animation-delay: 0s;
+    }
+    
+    .crystal:nth-child(2) {
+      top: 60%;
+      right: 15%;
+      width: 120px;
+      height: 120px;
+      animation-delay: -5s;
+    }
+    
+    .crystal:nth-child(3) {
+      bottom: 20%;
+      left: 20%;
+      width: 180px;
+      height: 180px;
+      animation-delay: -10s;
+    }
+    
+    .crystal:nth-child(4) {
+      top: 30%;
+      right: 25%;
+      width: 160px;
+      height: 160px;
+      animation-delay: -7s;
+    }
+    
+    .crystal:nth-child(5) {
+      bottom: 40%;
+      left: 70%;
+      width: 140px;
+      height: 140px;
+      animation-delay: -12s;
+    }
+    
+    @keyframes float {
+      0%, 100% {
+        transform: translateY(0) rotate(0deg);
+      }
+      33% {
+        transform: translateY(-30px) rotate(120deg);
+      }
+      66% {
+        transform: translateY(30px) rotate(240deg);
+      }
+    }
+    
+    /* تأثير الجسيمات */
+    #particles-js {
+      position: fixed;
+      width: 100%;
+      height: 100%;
+      top: 0;
+      left: 0;
+      z-index: -2;
+    }
+    
+    /* الشعار والرأس */
+    header {
+      background: linear-gradient(to bottom, rgba(10, 5, 46, 0.95) 0%, rgba(26, 13, 77, 0.8) 100%);
+      color: var(--accent-gold);
+      padding: 2rem 0 1rem 0;
+      box-shadow: 0 6px 24px 0 rgba(0, 0, 0, 0.3);
+      text-align: center;
+      position: relative;
+      border-bottom: 2px solid var(--accent-gold);
+      z-index: 100;
+    }
+    
+    .logo-container {
+      position: relative;
+      display: inline-block;
+      margin-bottom: 0.5rem;
+    }
+    
+    .logo {
+      font-family: var(--title-font);
+      font-size: 2.8rem;
+      letter-spacing: 1px;
+      font-weight: bold;
+      color: var(--accent-gold);
+      text-shadow: 0 0 15px rgba(212, 175, 55, 0.7);
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+    
+    .logo-icon {
+      font-size: 2.2rem;
+      color: var(--accent-teal);
+      filter: drop-shadow(0 0 5px rgba(44, 204, 211, 0.5));
+      animation: pulse 3s infinite ease-in-out;
+    }
+    
+    @keyframes pulse {
+      0%, 100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+      50% {
+        transform: scale(1.1);
+        opacity: 0.8;
+      }
+    }
+    
+    .subtitle {
+      font-family: var(--title-font);
+      font-size: 1.3rem;
+      color: var(--light-gold);
+      opacity: 0.9;
+      margin-bottom: 1rem;
+    }
+    
+    /* قائمة التنقل */
+    nav {
+      margin-top: 1.5em;
+      display: flex;
+      justify-content: center;
+      gap: 0.8em;
+      flex-wrap: wrap;
+      padding: 0 1rem;
+    }
+    
+    nav a {
+      color: var(--accent-gold);
+      padding: 0.7em 1.2em;
+      text-decoration: none;
+      font-weight: bold;
+      font-family: var(--title-font);
+      font-size: 1.05em;
+      border-radius: 8px;
+      background: rgba(212, 175, 55, 0.1);
+      transition: all 0.3s ease;
+      margin-bottom: 0.3em;
+      border: 1px solid transparent;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    nav a::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(45deg, transparent, rgba(212, 175, 55, 0.2), transparent);
+      transform: translateX(-100%);
+      transition: transform 0.6s;
+    }
+    
+    nav a:hover::before {
+      transform: translateX(100%);
+    }
+    
+    nav a:hover, nav a.active {
+      background: rgba(212, 175, 55, 0.2);
+      color: var(--light-gold);
+      box-shadow: 0 0 15px rgba(212, 175, 55, 0.4);
+      border: 1px solid var(--accent-gold);
+    }
+    
+    .container {
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 2em 1.5em;
+    }
+    
+    /* قسم البطل */
+    .hero {
+      text-align: center;
+      margin-bottom: 3.5em;
+      position: relative;
+      padding: 4rem 1rem;
+      border-radius: 20px;
+      background: var(--overlay);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      overflow: hidden;
+      backdrop-filter: blur(10px);
+      min-height: 80vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      background-image: url('https://images.unsplash.com/photo-1531315630201-bb15abeb1653?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80');
+      background-size: cover;
+      background-position: center;
+      background-blend-mode: overlay;
+    }
+    
+    .hero::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 100%;
+      height: 100%;
+      background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%23d4af37' fill-opacity='0.1' fill-rule='evenodd'/%3E%3C/svg%3E");
+      opacity: 0.1;
+      z-index: -1;
+    }
+    
+    .hero-title {
+      font-family: var(--title-font);
+      font-size: 3.2em;
+      letter-spacing: .5px;
+      color: var(--text-white);
+      margin-bottom: .7em;
+      font-weight: bold;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+      position: relative;
+      display: inline-block;
+    }
+    
+    .hero-title::after {
+      content: "";
+      position: absolute;
+      bottom: -15px;
+      right: 50%;
+      transform: translateX(50%);
+      width: 100px;
+      height: 3px;
+      background: linear-gradient(to right, transparent, var(--accent-gold), transparent);
+    }
+    
+    .hero-desc {
+      font-family: var(--body-font);
+      font-size: 1.4em;
+      color: var(--text-light);
+      margin-bottom: 2em;
+      line-height: 1.8;
+      max-width: 900px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    
+    .hero-actions {
+      display: flex;
+      gap: 1.5rem;
+      margin-top: 2rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    
+    .hero-btn {
+      padding: 1em 2em;
+      border-radius: 50px;
+      font-family: var(--title-font);
+      font-size: 1.1em;
+      font-weight: bold;
+      text-decoration: none;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .btn-primary {
+      background: var(--accent-gold);
+      color: var(--deep-purple);
+      box-shadow: 0 5px 15px rgba(212, 175, 55, 0.3);
+    }
+    
+    .btn-primary:hover {
+      background: var(--light-gold);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(212, 175, 55, 0.4);
+    }
+    
+    .btn-secondary {
+      background: rgba(44, 204, 211, 0.2);
+      color: var(--text-light);
+      border: 2px solid var(--accent-teal);
+    }
+    
+    .btn-secondary:hover {
+      background: var(--accent-teal);
+      color: var(--deep-purple);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(44, 204, 211, 0.4);
+    }
+    
+    .search-box {
+      max-width: 600px;
+      margin: 2rem auto 0;
+      position: relative;
+    }
+    
+    .search-box input {
+      width: 100%;
+      padding: 1em 1.5em;
+      border-radius: 50px;
+      border: 2px solid var(--accent-gold);
+      background: rgba(10, 5, 46, 0.7);
+      color: var(--text-white);
+      font-family: var(--body-font);
+      font-size: 1.1em;
+      transition: all 0.3s;
+    }
+    
+    .search-box input:focus {
+      outline: none;
+      box-shadow: 0 0 20px rgba(212, 175, 55, 0.5);
+      background: rgba(10, 5, 46, 0.9);
+    }
+    
+    .search-box button {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: var(--accent-gold);
+      border: none;
+      border-radius: 50%;
+      width: 45px;
+      height: 45px;
+      color: var(--deep-purple);
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    
+    .search-box button:hover {
+      background: var(--light-gold);
+      transform: translateY(-50%) scale(1.05);
+    }
+    
+    /* خريطة العالم التفاعلية */
+    .world-map-section {
+      margin: 4em 0;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+      height: 500px;
+      position: relative;
+    }
+    
+    #world-map {
+      height: 100%;
+      width: 100%;
+      border-radius: 20px;
+    }
+    
+    .map-overlay {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: rgba(10, 5, 46, 0.8);
+      padding: 1rem;
+      border-radius: 10px;
+      border: 1px solid var(--accent-gold);
+      z-index: 1000;
+      max-width: 300px;
+    }
+    
+    .map-overlay h3 {
+      color: var(--accent-gold);
+      margin-bottom: 0.5rem;
+      font-family: var(--title-font);
+    }
+    
+    .map-overlay p {
+      color: var(--text-light);
+      font-size: 0.9rem;
+    }
+    
+    /* قسم الثقافات */
+    .cultures-section {
+      margin: 3em 0;
+    }
+    
+    .section-title {
+      font-family: var(--title-font);
+      color: var(--text-white);
+      font-size: 2.5em;
+      border-right: 5px solid var(--accent-gold);
+      padding-right: 0.7em;
+      margin-bottom: 1.5em;
+      position: relative;
+      display: inline-block;
+      text-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+    }
+    
+    .section-title i {
+      margin-left: 15px;
+      color: var(--accent-teal);
+    }
+    
+    .cultures-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 2.5em;
+    }
+    
+    .culture-card {
+      background: var(--card-dark);
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+      transition: all 0.4s ease;
+      position: relative;
+      height: 400px;
+      border: 1px solid transparent;
+    }
+    
+    .culture-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+      border: 1px solid var(--accent-gold);
+    }
+    
+    .culture-img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      transition: transform 0.5s;
+    }
+    
+    .culture-card:hover .culture-img {
+      transform: scale(1.05);
+    }
+    
+    .culture-content {
+      padding: 1.5em;
+    }
+    
+    .culture-name {
+      font-family: var(--title-font);
+      font-size: 1.6em;
+      color: var(--accent-gold);
+      margin-bottom: 0.5em;
+    }
+    
+    .culture-desc {
+      font-family: var(--body-font);
+      color: var(--text-light);
+      line-height: 1.7;
+      margin-bottom: 1em;
+      font-size: 1.05em;
+    }
+    
+    .culture-link {
+      display: inline-block;
+      color: var(--accent-teal);
+      text-decoration: none;
+      font-family: var(--title-font);
+      font-weight: bold;
+      transition: all 0.3s;
+    }
+    
+    .culture-link:hover {
+      color: var(--light-gold);
+      text-shadow: 0 0 5px rgba(44, 204, 211, 0.5);
+    }
+    
+    /* بطاقات الأساطير */
+    .myths-section {
+      margin: 4em 0;
+    }
+    
+    .filters {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+    }
+    
+    .filter-btn {
+      padding: 0.7em 1.5em;
+      background: rgba(212, 175, 55, 0.1);
+      color: var(--accent-gold);
+      border: 1px solid var(--accent-gold);
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-family: var(--title-font);
+    }
+    
+    .filter-btn.active, .filter-btn:hover {
+      background: var(--accent-gold);
+      color: var(--deep-purple);
+    }
+    
+    .myths-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 2.5em;
+    }
+    
+    .card-myth {
+      background: var(--card-bg);
+      color: var(--deep-purple);
+      border-radius: 15px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+      padding: 1.8em;
+      position: relative;
+      transition: all 0.4s ease;
+      overflow: hidden;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid transparent;
+    }
+    
+    .card-myth::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 100%;
+      height: 5px;
+      background: linear-gradient(to left, var(--accent-gold), var(--accent-teal));
+    }
+    
+    .card-myth:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--accent-gold);
+    }
+    
+    .myth-type {
+      display: inline-block;
+      background: linear-gradient(to right, var(--medium-purple), var(--accent-teal));
+      color: #fff;
+      font-size: 0.95em;
+      padding: 0.4em 1.2em;
+      border-radius: 20px;
+      margin-bottom: 1em;
+      font-family: var(--title-font);
+      font-weight: bold;
+      letter-spacing: .5px;
+    }
+    
+    .myth-title {
+      font-family: var(--title-font);
+      color: var(--dark-purple);
+      font-size: 1.6em;
+      font-weight: bold;
+      margin: 0.3em 0 0.7em 0;
+      line-height: 1.3;
+    }
+    
+    .myth-desc {
+      color: var(--medium-purple);
+      font-size: 1.1em;
+      line-height: 1.8;
+      font-family: var(--body-font);
+      margin-bottom: 1.2em;
+      flex-grow: 1;
+    }
+    
+    .myth-img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-bottom: 1.2em;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      transition: all 0.4s;
+    }
+    
+    .card-myth:hover .myth-img {
+      transform: scale(1.03);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+    }
+    
+    .myth-icon {
+      color: var(--accent-gold);
+      font-size: 2.2em;
+      position: absolute;
+      left: 15px;
+      bottom: 15px;
+      opacity: 0.7;
+    }
+    
+    /* قسم المخلوقات الأسطورية */
+    .creatures-section {
+      margin: 4em 0;
+    }
+    
+    .creatures-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 2.5em;
+    }
+    
+    .creature-card {
+      background: var(--card-dark);
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+      transition: all 0.4s ease;
+      position: relative;
+      height: 380px;
+      border: 1px solid transparent;
+    }
+    
+    .creature-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+      border: 1px solid var(--accent-gold);
+    }
+    
+    .creature-img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      transition: transform 0.5s;
+    }
+    
+    .creature-card:hover .creature-img {
+      transform: scale(1.05);
+    }
+    
+    .creature-content {
+      padding: 1.5em;
+    }
+    
+    .creature-name {
+      font-family: var(--title-font);
+      font-size: 1.6em;
+      color: var(--accent-gold);
+      margin-bottom: 0.5em;
+    }
+    
+    .creature-desc {
+      font-family: var(--body-font);
+      color: var(--text-light);
+      line-height: 1.7;
+      margin-bottom: 1em;
+      font-size: 1.05em;
+    }
+    
+    .creature-origin {
+      display: inline-block;
+      background: rgba(44, 204, 211, 0.2);
+      color: var(--accent-teal);
+      padding: 0.3em 0.8em;
+      border-radius: 15px;
+      font-size: 0.9em;
+    }
+    
+    /* قسم البانوراما */
+    .panorama-section {
+      margin: 4em 0;
+      position: relative;
+      height: 500px;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+    }
+    
+    .panorama-content {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, rgba(10, 5, 46, 0.9) 0%, rgba(10, 5, 46, 0.7) 50%, transparent 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 0 3em;
+    }
+    
+    .panorama-title {
+      font-family: var(--title-font);
+      font-size: 2.5em;
+      color: var(--accent-gold);
+      margin-bottom: 0.5em;
+    }
+    
+    .panorama-desc {
+      font-family: var(--body-font);
+      font-size: 1.2em;
+      color: var(--text-light);
+      line-height: 1.8;
+      max-width: 600px;
+    }
+    
+    /* قسم الجدول الزمني */
+    .timeline-section {
+      margin: 4em 0;
+    }
+    
+    .timeline {
+      position: relative;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2em 0;
+    }
+    
+    .timeline::after {
+      content: '';
+      position: absolute;
+      width: 6px;
+      background: var(--accent-gold);
+      top: 0;
+      bottom: 0;
+      right: 50%;
+      margin-right: -3px;
+    }
+    
+    .timeline-item {
+      position: relative;
+      width: 50%;
+      padding: 10px 40px;
+      box-sizing: border-box;
+    }
+    
+    .timeline-item:nth-child(odd) {
+      right: 0;
+    }
+    
+    .timeline-item:nth-child(even) {
+      right: 50%;
+    }
+    
+    .timeline-content {
+      padding: 20px;
+      background: var(--card-dark);
+      border-radius: 10px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--accent-gold);
+    }
+    
+    .timeline-date {
+      font-weight: bold;
+      color: var(--accent-gold);
+      margin-bottom: 5px;
+      font-family: var(--title-font);
+    }
+    
+    .timeline-title {
+      font-family: var(--title-font);
+      color: var(--text-white);
+      margin-bottom: 10px;
+    }
+    
+    .timeline-desc {
+      color: var(--text-light);
+      line-height: 1.6;
+    }
+    
+    /* قسم المقالات */
+    .articles-section {
+      background: linear-gradient(135deg, var(--medium-purple) 0%, var(--dark-purple) 100%);
+      border-radius: 20px;
+      margin: 3em 0;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      padding: 2.5em;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .articles-section::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 100%;
+      height: 100%;
+      background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%23d4af37' fill-opacity='0.1' fill-rule='evenodd'/%3E%3C/svg%3E");
+      opacity: 0.05;
+      z-index: 0;
+    }
+    
+    .articles-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 2em;
+      position: relative;
+      z-index: 1;
+    }
+    
+    .article-card {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 1.8em;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      transition: all 0.3s;
+      border: 1px solid transparent;
+    }
+    
+    .article-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      border: 1px solid var(--accent-gold);
+    }
+    
+    .article-title {
+      font-family: var(--title-font);
+      color: var(--dark-purple);
+      font-size: 1.4em;
+      margin-bottom: 0.8em;
+      border-right: 3px solid var(--accent-gold);
+      padding-right: 0.5em;
+    }
+    
+    .article-desc {
+      font-family: var(--body-font);
+      color: var(--medium-purple);
+      line-height: 1.7;
+      font-size: 1.05em;
+    }
+    
+    /* قسم التواصل */
+    .contact-section {
+      background: var(--card-dark);
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      padding: 2.5em;
+      margin: 3em auto;
+      font-family: var(--body-font);
+      max-width: 800px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--accent-gold);
+    }
+    
+    .contact-section::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 100%;
+      height: 100%;
+      background: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%23d4af37' fill-opacity='0.1' fill-rule='evenodd'/%3E%3C/svg%3E");
+      opacity: 0.05;
+      z-index: 0;
+    }
+    
+    .contact-section h3 {
+      color: var(--accent-gold);
+      font-family: var(--title-font);
+      font-size: 1.8em;
+      margin-bottom: 1.2em;
+      position: relative;
+      z-index: 1;
+    }
+    
+    .contact-section h3 i {
+      margin-left: 15px;
+      color: var(--accent-teal);
+    }
+    
+    .contact-form {
+      position: relative;
+      z-index: 1;
+    }
+    
+    .form-group {
+      margin-bottom: 1.5em;
+    }
+    
+    .contact-section label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: bold;
+      color: var(--text-light);
+    }
+    
+    .contact-section input, .contact-section textarea {
+      width: 100%;
+      padding: 12px 15px;
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      background: rgba(10, 5, 46, 0.7);
+      color: var(--text-white);
+      border-radius: 8px;
+      font-family: var(--body-font);
+      font-size: 1.05em;
+      transition: all 0.3s;
+    }
+    
+    .contact-section input:focus, .contact-section textarea:focus {
+      outline: none;
+      border-color: var(--accent-gold);
+      box-shadow: 0 0 10px rgba(212, 175, 55, 0.3);
+      background: rgba(10, 5, 46, 0.9);
+    }
+    
+    .contact-section button {
+      background: linear-gradient(135deg, var(--accent-gold), var(--light-gold));
+      color: var(--deep-purple);
+      border: none;
+      font-size: 1.1em;
+      padding: 0.8em 2em;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-family: var(--title-font);
+      font-weight: bold;
+      box-shadow: 0 5px 15px rgba(212, 175, 55, 0.3);
+    }
+    
+    .contact-section button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(212, 175, 55, 0.4);
+    }
+    
+    /* المتحف الافتراضي */
+    .virtual-museum {
+      margin: 4em 0;
+      position: relative;
+      height: 600px;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+    }
+    
+    .museum-nav {
+      position: absolute;
+      bottom: 20px;
+      right: 50%;
+      transform: translateX(50%);
+      display: flex;
+      gap: 1em;
+      z-index: 10;
+    }
+    
+    .museum-nav button {
+      background: rgba(212, 175, 55, 0.3);
+      border: 2px solid var(--accent-gold);
+      color: var(--light-gold);
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 1.2em;
+      transition: all 0.3s;
+    }
+    
+    .museum-nav button:hover {
+      background: var(--accent-gold);
+      color: var(--deep-purple);
+    }
+    
+    /* غرفة المعرض */
+    .exhibition-room {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      perspective: 1000px;
+    }
+    
+    .room {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 1s;
+    }
+    
+    .wall {
+      position: absolute;
+      background: rgba(26, 13, 77, 0.8);
+      border: 2px solid var(--accent-gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    
+    .exhibit {
+      width: 200px;
+      height: 250px;
+      background: var(--card-dark);
+      border-radius: 10px;
+      padding: 1em;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s;
+      position: relative;
+      border: 1px solid var(--accent-gold);
+    }
+    
+    .exhibit:hover {
+      transform: translateY(-10px) scale(1.05);
+      box-shadow: 0 0 25px rgba(212, 175, 55, 0.5);
+    }
+    
+    .exhibit-img {
+      width: 100%;
+      height: 120px;
+      object-fit: cover;
+      border-radius: 8px;
+      margin-bottom: 0.5em;
+    }
+    
+    .exhibit-title {
+      font-family: var(--title-font);
+      color: var(--accent-gold);
+      font-size: 1.1em;
+      margin-bottom: 0.5em;
+    }
+    
+    /* التذييل */
+    footer {
+      background: linear-gradient(to top, var(--deep-purple) 0%, var(--dark-purple) 100%);
+      color: var(--accent-gold);
+      border-top: 2px solid var(--accent-gold);
+      padding: 3em 0 1.5em 0;
+      text-align: center;
+      font-size: 1.05em;
+      font-family: var(--title-font);
+      margin-top: 5em;
+      position: relative;
+    }
+    
+    footer::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 100%;
+      height: 100%;
+      background: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%23d4af37' fill-opacity='0.1' fill-rule='evenodd'/%3E%3C/svg%3E");
+      opacity: 0.05;
+    }
+    
+    .footer-content {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 0 1.5em;
+      position: relative;
+      z-index: 1;
+    }
+    
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 1.5em;
+      margin: 1.5em 0;
+    }
+    
+    .footer-links a {
+      color: var(--accent-teal);
+      text-decoration: none;
+      transition: all 0.3s;
+    }
+    
+    .footer-links a:hover {
+      color: var(--light-gold);
+      text-shadow: 0 0 5px rgba(44, 204, 211, 0.5);
+    }
+    
+    .social-icons {
+      display: flex;
+      justify-content: center;
+      gap: 1.2em;
+      margin: 1.5em 0;
+    }
+    
+    .social-icons a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      background: rgba(212, 175, 55, 0.1);
+      color: var(--accent-gold);
+      font-size: 1.3em;
+      transition: all 0.3s;
+    }
+    
+    .social-icons a:hover {
+      background: var(--accent-gold);
+      color: var(--deep-purple);
+      transform: translateY(-5px);
+      box-shadow: 0 5px 15px rgba(212, 175, 55, 0.4);
+    }
+    
+    .copyright {
+      color: var(--text-light);
+      margin-top: 1.5em;
+      opacity: 0.8;
+    }
+    
+    /* تأثيرات التمرير */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    
+    .fade-in.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    
+    /* أزرار التمرير السريع */
+    .scroll-top {
+      position: fixed;
+      bottom: 30px;
+      left: 30px;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: var(--accent-gold);
+      color: var(--deep-purple);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5em;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+      z-index: 1000;
+      opacity: 0;
+      visibility: hidden;
+    }
+    
+    .scroll-top.show {
+      opacity: 1;
+      visibility: visible;
+    }
+    
+    .scroll-top:hover {
+      background: var(--light-gold);
+      transform: translateY(-5px);
+    }
+    
+    /* اقتباسات أسطورية */
+    .quote-section {
+      margin: 4em 0;
+      padding: 3em;
+      background: var(--card-dark);
+      border-radius: 20px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--accent-gold);
+    }
+    
+    .quote-section::before {
+      content: """;
+      position: absolute;
+      top: -20px;
+      right: 30px;
+      font-size: 10rem;
+      color: rgba(212, 175, 55, 0.1);
+      font-family: var(--title-font);
+    }
+    
+    .quote-text {
+      font-family: var(--title-font);
+      font-size: 1.8em;
+      color: var(--accent-gold);
+      margin-bottom: 1em;
+      line-height: 1.6;
+      position: relative;
+      z-index: 1;
+    }
+    
+    .quote-author {
+      font-family: var(--body-font);
+      color: var(--text-light);
+      font-style: italic;
+    }
+    
+    /* تحسينات الاستجابة */
+    @media (max-width: 1200px) {
+      .container {
+        padding: 1.5em;
+      }
+      
+      .logo {
+        font-size: 2.5rem;
+      }
+      
+      .hero-title {
+        font-size: 2.8em;
+      }
+    }
+    
+    @media (max-width: 992px) {
+      .logo {
+        font-size: 2.2rem;
+      }
+      
+      .hero-title {
+        font-size: 2.2em;
+      }
+      
+      .hero-desc {
+        font-size: 1.2em;
+      }
+      
+      .cultures-grid, .myths-grid, .articles-grid, .creatures-grid {
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 2em;
+      }
+      
+      .timeline::after {
+        right: 31px;
+      }
+      
+      .timeline-item {
+        width: 100%;
+        padding-right: 70px;
+        padding-left: 25px;
+      }
+      
+      .timeline-item:nth-child(even) {
+        right: 0;
+      }
+    }
+    
+    @media (max-width: 768px) {
+      header {
+        padding: 1.8rem 0 1rem 0;
+      }
+      
+      .logo {
+        font-size: 2rem;
+      }
+      
+      .subtitle {
+        font-size: 1.2rem;
+      }
+      
+      nav {
+        gap: 0.8em;
+      }
+      
+      nav a {
+        padding: 0.6em 1.2em;
+        font-size: 1em;
+      }
+      
+      .hero {
+        padding: 2rem 1rem;
+        min-height: 60vh;
+      }
+      
+      .hero-title {
+        font-size: 1.8em;
+      }
+      
+      .hero-desc {
+        font-size: 1.1em;
+      }
+      
+      .hero-actions {
+        flex-direction: column;
+        align-items: center;
+      }
+      
+      .section-title {
+        font-size: 1.8em;
+      }
+      
+      .culture-card, .card-myth, .creature-card {
+        height: auto;
+      }
+      
+      .articles-section, .contact-section {
+        padding: 1.8em;
+      }
+      
+      .panorama-content {
+        padding: 0 1.5em;
+      }
+      
+      .panorama-title {
+        font-size: 2em;
+      }
+      
+      .panorama-desc {
+        font-size: 1.1em;
+      }
+      
+      .virtual-museum {
+        height: 400px;
+      }
+      
+      .world-map-section {
+        height: 400px;
+      }
+    }
+    
+    @media (max-width: 576px) {
+      .logo {
+        font-size: 1.8rem;
+      }
+      
+      .logo-icon {
+        font-size: 1.8rem;
+      }
+      
+      .subtitle {
+        font-size: 1.1rem;
+      }
+      
+      nav {
+        flex-direction: column;
+        align-items: center;
+        gap: 0.5em;
+      }
+      
+      nav a {
+        width: 80%;
+        text-align: center;
+      }
+      
+      .hero-title {
+        font-size: 1.6em;
+      }
+      
+      .section-title {
+        font-size: 1.6em;
+      }
+      
+      .cultures-grid, .myths-grid, .articles-grid, .creatures-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .search-box input {
+        padding: 0.8em 1.2em;
+      }
+      
+      .search-box button {
+        width: 40px;
+        height: 40px;
+      }
+      
+      .timeline-item {
+        padding-right: 50px;
+      }
+      
+      .virtual-museum {
+        height: 300px;
+      }
+      
+      .world-map-section {
+        height: 300px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- تأثير البلورات السحرية -->
+  <div class="crystal"></div>
+  <div class="crystal"></div>
+  <div class="crystal"></div>
+  <div class="crystal"></div>
+  <div class="crystal"></div>
+  
+  <!-- تأثير الجسيمات -->
+  <div id="particles-js"></div>
+  
+  <header>
+    <div class="logo-container">
+      <div class="logo">
+        <i class="fas fa-dragon logo-icon"></i>
+        معبد الأساطير
+      </div>
+    </div>
+    <div class="subtitle">متحف الأساطير الافتراضي - رحلة عبر تاريخ الخيال البشري</div>
+    <nav aria-label="قائمة التنقل الرئيسية">
+      <a href="#" class="active"><i class="fa fa-home"></i> الرئيسية</a>
+      <a href="#cultures"><i class="fa fa-globe"></i> الحضارات</a>
+      <a href="#myths"><i class="fa fa-book"></i> الميثولوجيا</a>
+      <a href="#creatures"><i class="fa fa-paw"></i> المخلوقات</a>
+      <a href="#museum"><i class="fa fa-landmark"></i> المتحف</a>
+      <a href="#timeline"><i class="fa fa-hourglass"></i> الخط الزمني</a>
+      <a href="#articles"><i class="fa fa-feather"></i> المقالات</a>
+      <a href="#contact"><i class="fa fa-envelope"></i> التواصل</a>
+    </nav>
+  </header>
+  
+  <div class="container">
+    <section class="hero">
+      <h1 class="hero-title">معبد الأساطير – موسوعة العالم الخيالي</h1>
+      <p class="hero-desc">
+        مرحبًا بك في معبد الأساطير، المتحف الافتراضي الفاخر الذي يجمع حكايات الشعوب من جميع أنحاء العالم في رحلة استثنائية عبر الزمن. اكتشف عوالم السحر والبطولة والآلهة التي شكلت وعي البشرية عبر العصور.
+      </p>
+      <div class="hero-actions">
+        <a href="#cultures" class="hero-btn btn-primary"><i class="fas fa-globe"></i> استكشف الحضارات</a>
+        <a href="#museum" class="hero-btn btn-secondary"><i class="fas fa-landmark"></i> ابدأ جولتك</a>
+      </div>
+      <div class="search-box">
+        <input type="text" placeholder="ابحث عن أسطورة أو شخصية...">
+        <button type="submit"><i class="fas fa-search"></i></button>
+      </div>
+    </section>
+    
+    <!-- خريطة العالم التفاعلية -->
+    <section class="world-map-section">
+      <div id="world-map"></div>
+      <div class="map-overlay">
+        <h3>خريطة الأساطير العالمية</h3>
+        <p>انقر على أي منطقة لاكتشاف أساطيرها وحكاياتها الخالدة</p>
+      </div>
+    </section>
+    
+    <section class="cultures-section" id="cultures">
+      <h2 class="section-title"><i class="fas fa-monument"></i> الحضارات الأسطورية</h2>
+      <div class="cultures-grid">
+        <!-- سيتم تحميل البطاقات ديناميكيًا -->
+      </div>
+    </section>
+    
+    <!-- اقتباس أسطوري -->
+    <section class="quote-section">
+      <p class="quote-text">"الأسطورة ليست كذبة، بل هي حقيقة يعيشها العقل البشري في سعيه لفهم العالم."</p>
+      <p class="quote-author">- جوزيف كامبل</p>
+    </section>
+    
+    <section class="myths-section" id="myths">
+      <h2 class="section-title"><i class="fas fa-crown"></i> أبرز الأساطير العالمية</h2>
+      
+      <div class="filters">
+        <button class="filter-btn active" data-filter="all">الكل</button>
+        <button class="filter-btn" data-filter="اليونانية">اليونانية</button>
+        <button class="filter-btn" data-filter="فرعونية">الفرعونية</button>
+        <button class="filter-btn" data-filter="نوردية">النوردية</button>
+        <button class="filter-btn" data-filter="صينية">الصينية</button>
+        <button class="filter-btn" data-filter="يابانية">اليابانية</button>
+      </div>
+      
+      <div class="myths-grid">
+        <!-- سيتم تحميل البطاقات ديناميكيًا -->
+      </div>
+    </section>
+    
+    <section class="creatures-section" id="creatures">
+      <h2 class="section-title"><i class="fas fa-paw"></i> المخلوقات الأسطورية</h2>
+      <div class="creatures-grid">
+        <!-- سيتم تحميل البطاقات ديناميكيًا -->
+      </div>
+    </section>
+
+    <!-- المتحف الافتراضي -->
+    <section class="virtual-museum" id="museum">
+      <h2 class="section-title"><i class="fas fa-landmark"></i> المتحف الافتراضي</h2>
+      <div class="exhibition-room">
+        <div class="room" id="museum-room">
+          <!-- سيتم إضافة المعروضات ديناميكيًا -->
+        </div>
+      </div>
+      <div class="museum-nav">
+        <button id="prev-room"><i class="fas fa-arrow-right"></i></button>
+        <button id="next-room"><i class="fas fa-arrow-left"></i></button>
+      </div>
+    </section>
+    
+    <section class="panorama-section" style="background: url('https://images.unsplash.com/photo-1584824486539-53bb4646bdbc?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80') center/cover no-repeat;">
+      <div class="panorama-content">
+        <h2 class="panorama-title">رحلة عبر عالم الأساطير</h2>
+        <p class="panorama-desc">انطلق في رحلة استثنائية عبر عوالم الأساطير المختلفة، من قمم الأولمب اليونانية إلى أعماق العالم السفلي المصري، ومن قاعات فالهالا النوردية إلى قصور الإمبراطوريات السماوية الشرقية.</p>
+      </div>
+    </section>
+    
+    <section class="timeline-section" id="timeline">
+      <h2 class="section-title"><i class="fas fa-hourglass-half"></i> الخط الزمني للأساطير</h2>
+      <div class="timeline">
+        <!-- سيتم تحميل العناصر ديناميكيًا -->
+      </div>
+    </section>
+    
+    <!-- اقتباس أسطوري -->
+    <section class="quote-section">
+      <p class="quote-text">"الأسطورة هي القصة التي تبقى حية حتى عندما يموت كل من رواها."</p>
+      <p class="quote-author">- أنيس منصور</p>
+    </section>
+    
+    <section class="articles-section" id="articles">
+      <h2 class="section-title"><i class="fas fa-feather-alt"></i> مقالات وتحليلات</h2>
+      <div class="articles-grid">
+        <!-- سيتم تحميل البطاقات ديناميكيًا -->
+      </div>
+    </section>
+    
+    <section id="contact" class="contact-section">
+      <h3><i class="fa fa-envelope"></i> تواصل معنا</h3>
+      <form class="contact-form" name="contact-form" method="post">
+        <div class="form-group">
+          <label for="name">الاسم الكامل:</label>
+          <input id="name" name="name" type="text" required aria-required="true">
+        </div>
+        
+        <div class="form-group">
+          <label for="email">البريد الإلكتروني:</label>
+          <input id="email" name="email" type="email" required aria-required="true">
+        </div>
+        
+        <div class="form-group">
+          <label for="subject">الموضوع:</label>
+          <input id="subject" name="subject" type="text" required>
+        </div>
+        
+        <div class="form-group">
+          <label for="message">رسالتك:</label>
+          <textarea id="message" name="message" rows="6" required aria-required="true"></textarea>
+        </div>
+        
+        <button type="submit">إرسال الرسالة</button>
+      </form>
+    </section>
+  </div>
+  
+  <footer>
+    <div class="footer-content">
+      <div class="footer-links">
+        <a href="#">الرئيسية</a>
+        <a href="#cultures">الحضارات</a>
+        <a href="#myths">الميثولوجيا</a>
+        <a href="#creatures">المخلوقات</a>
+        <a href="#museum">المتحف</a>
+        <a href="#timeline">الخط الزمني</a>
+        <a href="#articles">المقالات</a>
+        <a href="#contact">التواصل</a>
+        <a href="#">سياسة الخصوصية</a>
+        <a href="#">شروط الاستخدام</a>
+      </div>
+      
+      <div class="social-icons">
+        <a href="#" aria-label="فيسبوك"><i class="fab fa-facebook-f"></i></a>
+        <a href="#" aria-label="تويتر"><i class="fab fa-twitter"></i></a>
+        <a href="#" aria-label="إنستغرام"><i class="fab fa-instagram"></i></a>
+        <a href="#" aria-label="يوتيوب"><i class="fab fa-youtube"></i></a>
+        <a href="#" aria-label="تلغرام"><i class="fab fa-telegram"></i></a>
+      </div>
+      
+      <div class="copyright">
+        &copy; 2025 معبد الأساطير. جميع الحقوق محفوظة.<br>
+        صمم بهوية بصرية مستوحاة من الحضارات الأسطورية.
+      </div>
+    </div>
+  </footer>
+  
+  <div class="scroll-top" id="scrollTop" aria-label="الانتقال إلى الأعلى">
+    <i class="fas fa-arrow-up"></i>
+  </div>
+
+  <!-- مكتبة الجسيمات -->
+  <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+  
+  <script>
+    // بيانات الموقع
+    const culturesData = [
+      {
+        name: "الأساطير اليونانية",
+        desc: "اكتشف عالم الآلهة الأولمبية والأبطال الأسطوريين الذين شكلوا أساس الحضارة الغربية.",
+        image: "https://images.unsplash.com/photo-1602133184141-601548073a2a?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80"
+      },
+      {
+        name: "الأساطير الفرعونية",
+        desc: "انغمس في عالم الآلهة المصرية القديمة وعالم ما بعد الموت والطقوس السحرية.",
+        image: "https://images.unsplash.com/photo-1643219406274-44f2a5da5dc5?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80"
+      },
+      {
+        name: "الأساطير النوردية",
+        desc: "تعرف على آلهة الفايكينغ وأساطير الخلق ونهاية العالم في ثقافة الشمال العتيقة.",
+        image: "https://images.unsplash.com/photo-1616353128375-913f63897472?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80"
+      },
+      {
+        name: "الأساطير الصينية",
+        desc: "اغوص في عالم التنين والأباطرة الأسطوريين والفلاسفة الذين شكلوا فكر الصين القديمة.",
+        image: "https://images.unsplash.com/photo-1583381049925-b572597a7d4d?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80"
+      },
+      {
+        name: "الأساطير اليابانية",
+        desc: "اكتشف كماتشي، الشنتو، واليوكاي في عالم الأساطير اليابانية الغنية بالروحانيات.",
+        image: "https://images.unsplash.com/photo-1589653542313-ef8ae8fad84e?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80"
+      },
+      {
+        name: "الأساطير الهندوسية",
+        desc: "تعمق في عالم البراهما، فيشنو، شيفا والملاحم الأسطورية مثل المهابهاراتا والرامايانا.",
+        image: "https://images.unsplash.com/photo-1601949647947-2ce1dd686c03?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80"
+      }
+    ];
+
+    const mythsData = [
+      {
+        type: "اليونانية",
+        title: "زيوس - سيد الآلهة",
+        desc: "زيوس هو كبير آلهة الأوليمب وإله السماء والرعد في الميثولوجيا اليونانية. حاكم الآلهة والبشر، ابن كرونوس وريا، وأخ بوسيدون وهيرا. قضى على والده وأخوته ليقيم حكم الآلهة الأولمبية.",
+        image: "https://images.unsplash.com/photo-1591386768522-58d4cf6bcf8d?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
+        icon: "bolt"
+      },
+      {
+        type: "اليونانية",
+        title: "أوديسيوس ومغامراته",
+        desc: "بطل الإلياذة والأوديسة، ملك إيثاكا المعروف بحنكته وذكائه. بعد حرب طروادة، استغرق عودته إلى وطنه عشر سنوات، واجه خلالها عمالقة بحر، سيرينات ساحرات، وغيرها من المخاطر.",
+        image: "https://images.unsplash.com/photo-1591386768522-58d4cf6bcf8d?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
+        icon: "ship"
+      },
+      {
+        type: "فرعونية",
+        title: "إيزيس وأوزوريس",
+        desc: "أسطورة الحب والوفاء في مصر القديمة؛ إيزيس بحثت عن زوجها أوزوريس وأعادت إليه الحياة ليبقى رمزًا للخصب والنقاء والانبثاق الأبدي. تمثل هذه الأسطورة دورة الحياة والموت والبعث.",
+        image: "https://images.unsplash.com/photo-1643219406274-44f2a5da5dc5?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
+        icon: "ankh"
+      },
+      {
+        type: "نوردية",
+        title: "ثور ومطرقته ميولنير",
+        desc: "ثور هو إله الرعد والقوة في الأساطير الإسكندنافية، حامي البشر والآلهة. يمتلك مطرقة سحرية (ميولنير) تعود إليه بعد رميها وتسبب العواصف الرعدية. ابن أودين وأقوى الآلهة.",
+        image: "https://images.unsplash.com/photo-1616353128375-913f63897472?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
+        icon: "hammer"
+      },
+      {
+        type: "صينية",
+        title: "التنين الصيني",
+        desc: "التنين في الثقافة الصينية يرمز للقوة والحكمة والحظ الحسن، وهو مسيطر على المياه والأمطار والفيضانات. على عكس التنانين الغربية، التنين الصيني كائن خير يحظى بالتبجيل والاحترام.",
+        image: "https://images.unsplash.com/photo-1583381049925-b572597a7d4d?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
+        icon: "dragon"
+      },
+      {
+        type: "يابانية",
+        title: "أماتيراسو إلهة الشمس",
+        desc: "أماتيراسو هي إلهة الشمس في الديانة الشنتوية، ومن أهم الكامي (الآلهة) في الأساطير اليابانية. حسب الأسطورة، هي سلف العائلة الإمبراطورية اليابانية، وخرجت من كهف bringing light back to the world.",
+        image: "https://images.unsplash.com/photo-1589653542313-ef8ae8fad84e?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
+        icon: "sun"
+      }
+    ];
+
+    const creaturesData = [
+      {
+        name: "التنين",
+        desc: "مخلوق أسطوري ضخم يشبه الزواحف، يظهر في أساطير cultures حول العالم. في الثقافة الغربية، يمثل الشر والقوة التدميرية، بينما في الثقافة الشرقية يرمز للحكمة والقوة الخيرة.",
+        image: "https://images.unsplash.com/photo-1589653542313-ef8ae8fad84e?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
+        origin: "عالمي"
+      },
+      {
+        name: "طائر العنقاء",
+        desc: "طائر أسطوري مقدس يعيد إحياء نفسه cyclically، يموت محترقاً ثم ينهض من رماده. يرمز للتجدد والبعث وارتبط بإله الشمس في الأساطير المصرية واليونانية.",
+        image: "https://images.unsplash.com/photo-1591386768522-58d4cf6bcf8d?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
+        origin: "مصري/يوناني"
+      },
+      {
+        name: "اليونيكورن",
+        desc: "كائن خرافي يشبه الحصان الأبيض بقرن واحد في منتصف جبهته. يرمز للنقاء والطهارة، وظهر في الأساطير اليونانية والهندية والصينية والأوروبية.",
+        image: "https://images.unsplash.com/photo-1601949647947-2ce1dd686c03?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
+        origin: "أوروبي/آسيوي"
+      },
+      {
+        name: "الغريفين",
+        desc: "مخلوق أسطوري برأس وجناحي نسر وجسم أسد. يرمز للقوة والحماية وكان يعتبر حارساً للكنوز في الأساطير اليونانية والفارسية.",
+        image: "https://images.unsplash.com/photo-1616353128375-913f63897472?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
+        origin: "يوناني/فارسي"
+      }
+    ];
+
+    const articlesData = [
+      {
+        title: "دراسة في رمزية الآلهة عبر الثقافات",
+        desc: "كيف يعبر البشر عن القيم العليا من خلال أشكال الآلهة في حضارات مختلفة. تحليل مقارن لرموز القوة والحكمة والحب في الميثولوجيات العالمية."
+      },
+      {
+        title: "تحليل شبه الأسطورة في الروايات الحديثة",
+        desc: "كيف توظف الأسطورة كأداة أدبية في الأدب والفن معاصر. استكشاف تأثير الميثولوجيا على أعمال تولكين، لويس، ورواد الخيال العلمي."
+      },
+      {
+        title: "تأثير الأساطير الشرقية والغربية",
+        desc: "دراسة مقارنة لانتقال القصص والأفكار بين أوروبا والشرق. تحليل التشابهات والاختلافات في بنية الحكايات الأسطورية عبر الثقافات."
+      },
+      {
+        title: "ألغاز المخلوقات الأسطورية واستلهامها العلمي",
+        desc: "من التنين إلى العنقاء وقصص الرموز في المخيلة الإنسانية. كيف تؤثر هذه الكائنات على العلم الحديث والاكتشافات الأثرية."
+      }
+    ];
+
+    const timelineData = [
+      {
+        date: "3000 ق.م",
+        title: "أساطير بلاد ما بين النهرين",
+        desc: "ظهور ملحمة جلجامش، أقدم الأعمال الأدبية المعروفة، وتطور أساطير الآلهة مثل إنانا وإنكي وتموز."
+      },
+      {
+        date: "2700 ق.م",
+        title: "الأساطير المصرية القديمة",
+        desc: "تطور نظام الآلهة المصرية مع ظهور رع، أوزوريس، إيزيس، وحورس، وبناء المعابد الكبرى."
+      },
+      {
+        date: "1200 ق.م",
+        title: "العصر البطولي اليوناني",
+        desc: "حقبة حرب طروادة والأبطال مثل آخيل وهيكتور، كما ورد في الإلياذة والأوديسة."
+      },
+      {
+        date: "800 ق.м",
+        title: "تأسيس الأولمب",
+        desc: "هسيود يوثق أنساب الآلهة في 'الثيوجونيا'، مؤسساً البانثيون الأولمبي اليوناني."
+      }
+    ];
+
+    // تهيئة تأثير الجسيمات
+    document.addEventListener('DOMContentLoaded', function() {
+      particlesJS('particles-js', {
+        particles: {
+          number: { value: 80, density: { enable: true, value_area: 800 } },
+          color: { value: "#d4af37" },
+          shape: {
+            type: "circle",
+            stroke: { width: 0, color: "#000000" },
+            polygon: { nb_sides: 5 }
+          },
+          opacity: {
+            value: 0.5,
+            random: true,
+            anim: { enable: true, speed: 1, opacity_min: 0.1, sync: false }
+          },
+          size: {
+            value: 3,
+            random: true,
+            anim: { enable: true, speed: 2, size_min: 0.1, sync: false }
+          },
+          line_linked: {
+            enable: true,
+            distance: 150,
+            color: "#d4af37",
+            opacity: 0.4,
+            width: 1
+          },
+          move: {
+            enable: true,
+            speed: 1,
+            direction: "none",
+            random: true,
+            straight: false,
+            out_mode: "out",
+            bounce: false,
+            attract: { enable: false, rotateX: 600, rotateY: 1200 }
+          }
+        },
+        interactivity: {
+          detect_on: "canvas",
+          events: {
+            onhover: { enable: true, mode: "grab" },
+            onclick: { enable: true, mode: "push" },
+            resize: true
+          },
+          modes: {
+            grab: { distance: 140, line_linked: { opacity: 1 } },
+            push: { particles_nb: 4 }
+          }
+        },
+        retina_detect: true
+      });
+
+      // تهيئة الخريطة
+      const map = L.map('world-map').setView([25, 45], 3);
+      
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+      }).addTo(map);
+      
+      // إضافة علامات للخريطة
+      const markers = [
+        { lat: 37.98, lng: 23.72, name: "اليونان", type: "اليونانية" },
+        { lat: 26.82, lng: 30.80, name: "مصر", type: "فرعونية" },
+        { lat: 64.96, lng: 18.07, name: "اسكندنافيا", type: "نوردية" },
+        { lat: 35.86, lng: 104.20, name: "الصين", type: "صينية" },
+        { lat: 36.20, lng: 138.25, name: "اليابان", type: "يابانية" },
+        { lat: 20.59, lng: 78.96, name: "الهند", type: "هندوسية" }
+      ];
+      
+      markers.forEach(marker => {
+        L.marker([marker.lat, marker.lng])
+          .addTo(map)
+          .bindPopup(`<b>${marker.name}</b><br>أساطير ${marker.type}`)
+          .openPopup();
+      });
+
+      // تحميل البيانات في الأقسام
+      loadCultures();
+      loadMyths();
+      loadCreatures();
+      loadArticles();
+      loadTimeline();
+      initMuseum();
+
+      // تأثيرات التمرير للعناصر
+      const fadeElements = document.querySelectorAll('.fade-in');
+      
+      const fadeInOptions = {
+        threshold: 0.3,
+        rootMargin: '0px 0px -100px 0px'
+      };
+      
+      const fadeInObserver = new IntersectionObserver(function(entries, observer) {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, fadeInOptions);
+      
+      fadeElements.forEach(element => {
+        fadeInObserver.observe(element);
+      });
+      
+      // زر العودة للأعلى
+      const scrollButton = document.getElementById('scrollTop');
+      
+      window.addEventListener('scroll', function() {
+        if (window.pageYOffset > 300) {
+          scrollButton.classList.add('show');
+        } else {
+          scrollButton.classList.remove('show');
+        }
+      });
+      
+      scrollButton.addEventListener('click', function() {
+        window.scrollTo({
+          top: 0,
+          behavior: 'smooth'
+        });
+      });
+      
+      // تأثيرات التنقل
+      const navLinks = document.querySelectorAll('nav a');
+      
+      navLinks.forEach(link => {
+        link.addEventListener('click', function(e) {
+          e.preventDefault();
+          
+          // إزالة النشاط من جميع الروابط
+          navLinks.forEach(l => l.classList.remove('active'));
+          
+          // إضافة النشاط للرابط المختار
+          this.classList.add('active');
+          
+          const targetId = this.getAttribute('href');
+          if (targetId !== '#') {
+            const targetElement = document.querySelector(targetId);
+            if (targetElement) {
+              targetElement.scrollIntoView({
+                behavior: 'smooth'
+              });
+            }
+          }
+        });
+      });
+      
+      // تأثيرات GSAP
+      gsap.registerPlugin(ScrollTrigger);
+      
+      // تأثيرات على العناوين
+      gsap.utils.toArray('.section-title').forEach(title => {
+        gsap.fromTo(title, 
+          { opacity: 0, y: 50 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 1,
+            scrollTrigger: {
+              trigger: title,
+              start: 'top 85%',
+              toggleActions: 'play none none reverse'
+            }
+          }
+        );
+      });
+      
+      // تأثيرات على البطاقات
+      gsap.utils.toArray('.culture-card, .card-myth, .creature-card, .article-card').forEach(card => {
+        gsap.fromTo(card,
+          { opacity: 0, y: 50 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 1,
+            scrollTrigger: {
+              trigger: card,
+              start: 'top 90%',
+              toggleActions: 'play none none reverse'
+            }
+          }
+        );
+      });
+      
+      // تأثيرات البلورات
+      const crystals = document.querySelectorAll('.crystal');
+      crystals.forEach((crystal, index) => {
+        gsap.to(crystal, {
+          rotation: 360,
+          duration: 20 + (index * 5),
+          repeat: -1,
+          ease: 'none'
+        });
+      });
+
+      // تأثير الكتابة على العنوان الرئيسي
+      const heroTitle = document.querySelector('.hero-title');
+      const originalText = heroTitle.textContent;
+      
+      // إعادة تعيين النص للسماح بتأثير الكتابة
+      heroTitle.textContent = '';
+      
+      // تأثير الكتابة
+      gsap.to(heroTitle, {
+        duration: 3,
+        text: originalText,
+        ease: 'none',
+        delay: 0.5
+      });
+
+      // فلترة الأساطير
+      const filterButtons = document.querySelectorAll('.filter-btn');
+      filterButtons.forEach(button => {
+        button.addEventListener('click', () => {
+          // إزالة النشاط من جميع الأزرار
+          filterButtons.forEach(btn => btn.classList.remove('active'));
+          // إضافة النشاط للزر المختار
+          button.classList.add('active');
+          
+          const filter = button.getAttribute('data-filter');
+          filterMyths(filter);
+        });
+      });
+    });
+
+    // وظائف تحميل البيانات
+    function loadCultures() {
+      const culturesGrid = document.querySelector('.cultures-grid');
+      culturesGrid.innerHTML = '';
+      
+      culturesData.forEach(culture => {
+        const cultureCard = document.createElement('div');
+        cultureCard.className = 'culture-card fade-in';
+        cultureCard.innerHTML = `
+          <img src="${culture.image}" alt="${culture.name}" class="culture-img" loading="lazy">
+          <div class="culture-content">
+            <h3 class="culture-name">${culture.name}</h3>
+            <p class="culture-desc">${culture.desc}</p>
+            <a href="#" class="culture-link">استكشف المزيد <i class="fas fa-arrow-left"></i></a>
+          </div>
+        `;
+        culturesGrid.appendChild(cultureCard);
+      });
+    }
+
+    function loadMyths() {
+      const mythsGrid = document.querySelector('.myths-grid');
+      mythsGrid.innerHTML = '';
+      
+      mythsData.forEach(myth => {
+        const mythCard = document.createElement('div');
+        mythCard.className = 'card-myth fade-in';
+        mythCard.setAttribute('data-type', myth.type);
+        mythCard.innerHTML = `
+          <span class="myth-type">${myth.type}</span>
+          <h3 class="myth-title">${myth.title}</h3>
+          <img class="myth-img" loading="lazy" src="${myth.image}" alt="${myth.title}">
+          <p class="myth-desc">${myth.desc}</p>
+          <i class="fas fa-${myth.icon} myth-icon"></i>
+        `;
+        mythsGrid.appendChild(mythCard);
+      });
+    }
+
+    function filterMyths(filter) {
+      const mythCards = document.querySelectorAll('.card-myth');
+      
+      mythCards.forEach(card => {
+        if (filter === 'all' || card.getAttribute('data-type') === filter) {
+          card.style.display = 'flex';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    }
+
+    function loadCreatures() {
+      const creaturesGrid = document.querySelector('.creatures-grid');
+      creaturesGrid.innerHTML = '';
+      
+      creaturesData.forEach(creature => {
+        const creatureCard = document.createElement('div');
+        creatureCard.className = 'creature-card fade-in';
+        creatureCard.innerHTML = `
+          <img src="${creature.image}" alt="${creature.name}" class="creature-img" loading="lazy">
+          <div class="creature-content">
+            <h3 class="creature-name">${creature.name}</h3>
+            <p class="creature-desc">${creature.desc}</p>
+            <span class="creature-origin">${creature.origin}</span>
+          </div>
+        `;
+        creaturesGrid.appendChild(creatureCard);
+      });
+    }
+
+    function loadArticles() {
+      const articlesGrid = document.querySelector('.articles-grid');
+      articlesGrid.innerHTML = '';
+      
+      articlesData.forEach(article => {
+        const articleCard = document.createElement('div');
+        articleCard.className = 'article-card fade-in';
+        articleCard.innerHTML = `
+          <h3 class="article-title">${article.title}</h3>
+          <p class="article-desc">${article.desc}</p>
+        `;
+        articlesGrid.appendChild(articleCard);
+      });
+    }
+
+    function loadTimeline() {
+      const timeline = document.querySelector('.timeline');
+      timeline.innerHTML = '';
+      
+      timelineData.forEach((item, index) => {
+        const timelineItem = document.createElement('div');
+        timelineItem.className = `timeline-item fade-in ${index % 2 === 0 ? '' : 'right'}`;
+        timelineItem.innerHTML = `
+          <div class="timeline-content">
+            <div class="timeline-date">${item.date}</div>
+            <h3 class="timeline-title">${item.title}</h3>
+            <p class="timeline-desc">${item.desc}</p>
+          </div>
+        `;
+        timeline.appendChild(timelineItem);
+      });
+    }
+
+    function initMuseum() {
+      const museumRoom = document.getElementById('museum-room');
+      const exhibits = [
+        { title: 'تمثال زيوس', culture: 'يونانية', img: 'https://images.unsplash.com/photo-1591386768522-58d4cf6bcf8d?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80' },
+        { title: 'أوزوريس', culture: 'فرعونية', img: 'https://images.unsplash.com/photo-1643219406274-44f2a5da5dc5?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80' },
+        { title: 'مطرقة ثور', culture: 'نوردية', img: 'https://images.unsplash.com/photo-1616353128375-913f63897472?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80' },
+        { title: 'التنين الصيني', culture: 'صينية', img: 'https://images.unsplash.com/photo-1583381049925-b572597a7d4d?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80' },
+        { title: 'كيتزالكواتل', culture: 'آزتيك', img: 'https://images.unsplash.com/photo-1601949647947-2ce1dd686c03?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80' }
+      ];
+
+      // إنشاء معروضات المتحف
+      exhibits.forEach(exhibit => {
+        const exhibitElement = document.createElement('div');
+        exhibitElement.className = 'exhibit';
+        exhibitElement.innerHTML = `
+          <img src="${exhibit.img}" alt="${exhibit.title}" class="exhibit-img">
+          <h4 class="exhibit-title">${exhibit.title}</h4>
+          <p>${exhibit.culture}</p>
+        `;
+        museumRoom.appendChild(exhibitElement);
+      });
+
+      // تنقل المتحف
+      let currentRoom = 0;
+      const rooms = document.querySelectorAll('.exhibition-room');
+      
+      document.getElementById('next-room').addEventListener('click', () => {
+        if (currentRoom < rooms.length - 1) {
+          currentRoom++;
+          updateMuseumView();
+        }
+      });
+      
+      document.getElementById('prev-room').addEventListener('click', () => {
+        if (currentRoom > 0) {
+          currentRoom--;
+          updateMuseumView();
+        }
+      });
+      
+      function updateMuseumView() {
+        gsap.to('.room', {
+          x: -currentRoom * 100 + '%',
+          duration: 1,
+          ease: 'power2.inOut'
+        });
+      }
+    }
+  </script>
+</body>
+</html>
